@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>계약사무규칙 RAG 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="page">
+
+  <header class="topbar">
+    <div class="eyebrow">RAG PIPELINE COMPARISON</div>
+    <h1>공기업ㆍ준정부기관 계약사무규칙</h1>
+    <p class="subtitle">같은 질문을 Naive RAG와 Advanced RAG(계층형 청킹 + Cohere Rerank)에 동시에 던져 결과를 비교합니다.</p>
+  </header>
+
+  <form id="query-form" class="query-bar">
+    <input
+      type="text"
+      id="query-input"
+      placeholder="예: 수의계약을 할 수 있는 경우는?"
+      autocomplete="off"
+      required
+    >
+    <div class="query-controls">
+      <label class="field">
+        <span>모델</span>
+        <select id="model-select">
+          <option value="anthropic/claude-sonnet-5" selected>Claude Sonnet 5</option>
+          <option value="openai/gpt-5-mini">GPT-5 mini</option>
+          <option value="google/gemini-3-flash-preview">Gemini 3 Flash</option>
+          <option value="__custom__">직접 입력...</option>
+        </select>
+        <input type="text" id="model-input" value="anthropic/claude-sonnet-5" spellcheck="false" hidden>
+      </label>
+      <label class="field field--narrow">
+        <span>검색 개수</span>
+        <input type="number" id="match-count-input" value="5" min="1" max="20">
+      </label>
+      <button type="submit" id="submit-btn">비교 실행</button>
+    </div>
+  </form>
+
+  <div id="status" class="status" hidden></div>
+
+  <div id="speed-compare" class="speed-compare" hidden>
+    <span class="speed-compare__label speed-compare__label--naive">Naive</span>
+    <div class="speed-compare__track">
+      <div class="speed-compare__bar speed-compare__bar--naive" id="bar-naive"></div>
+      <div class="speed-compare__center"></div>
+      <div class="speed-compare__bar speed-compare__bar--advanced" id="bar-advanced"></div>
+    </div>
+    <span class="speed-compare__label speed-compare__label--advanced">Advanced</span>
+  </div>
+
+  <main class="results" id="results" hidden>
+    <section class="panel panel--naive">
+      <div class="panel__header">
+        <span class="panel__badge">NAIVE</span>
+        <span class="panel__method">고정 길이 청킹 · Rerank 없음</span>
+      </div>
+      <div class="panel__metrics" id="metrics-naive"></div>
+      <div class="panel__sources" id="sources-naive"></div>
+      <div class="panel__divider"></div>
+      <div class="panel__answer" id="answer-naive"></div>
+    </section>
+
+    <section class="panel panel--advanced">
+      <div class="panel__header">
+        <span class="panel__badge">ADVANCED</span>
+        <span class="panel__method">조문 단위 청킹 · Cohere Rerank</span>
+      </div>
+      <div class="panel__metrics" id="metrics-advanced"></div>
+      <div class="panel__sources" id="sources-advanced"></div>
+      <div class="panel__divider"></div>
+      <div class="panel__answer" id="answer-advanced"></div>
+    </section>
+  </main>
+
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
